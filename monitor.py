@@ -44,6 +44,7 @@ def main():
     # 在正式开始循环前，先记录一下当前的文件夹大小和当前的时间戳，作为计算的“基准点”
     last_size_kb = get_size_kb()
     last_time = time.time()  # 获取当前系统时间（从 1970 年开始计算的秒数）
+    max_speed = 0.0     # 记录最大速度
     
     # 开启一个死循环，让监控一直跑下去
     while True:
@@ -65,6 +66,10 @@ def main():
             # 计算实时速度 (MB/s)
             # 公式：(增加的 KB数 / 1024 转成 MB) / 过去的时间(秒)
             speed_mb_s = (size_diff_kb / 1024) / time_diff if time_diff > 0 else 0
+
+            # 记录最大速度
+            if speed_mb_s > max_speed:
+                max_speed = speed_mb_s
             
             # 转换当前总大小为更直观的 GB
             # 1024 KB = 1 MB，1024 MB = 1 GB，所以除以两次 1024
@@ -75,7 +80,7 @@ def main():
             
             # 拼接我们要打印出来的文字
             # .2f 表示小数点后保留 2 位数字，末尾多加几个空格是为了覆盖掉前一次打印出来的旧字符
-            output = f"[{time_str}] Backed up: {total_size_gb:.2f} GB | speed: {speed_mb_s:.2f} MB/s      "
+            output = f"[{time_str}] Backed up: {total_size_gb:.2f} GB | speed: {speed_mb_s:.2f} MB/s | max speed: {max_speed:.2f} MB/s      "
             
             # 【高级刷新技巧】
             # '\r' (回车符) 的作用是让光标瞬间回到当前这一行的最开头
